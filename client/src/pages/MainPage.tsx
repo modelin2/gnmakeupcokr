@@ -597,6 +597,7 @@ export default function MainPage() {
                 화알못도 금손이 되는<br />
                 1:1 맞춤 메이크업 클래스
               </p>
+              <a href="/privacy" className="text-sm text-muted-foreground underline underline-offset-4 inline-block mt-2">개인정보처리방침</a>
               <div className="flex items-center gap-1 mt-2 justify-center md:justify-start">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />

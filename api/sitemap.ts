@@ -16,6 +16,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const staticPages = [
     { url: "/", priority: "1.0", changefreq: "weekly" },
     { url: "/blog", priority: "0.9", changefreq: "daily" },
+    { url: "/privacy", priority: "0.2", changefreq: "yearly" },
   ];
 
   const articleUrls = (articles ?? []).map((a) => ({

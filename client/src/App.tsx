@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import MainPage from "@/pages/MainPage";
 import CalendarPage from "@/pages/CalendarPage";
+import PrivacyPage from "@/pages/PrivacyPage";
 import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 
@@ -14,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={MainPage} />
       <Route path="/schedule" component={CalendarPage} />
+      <Route path="/privacy" component={PrivacyPage} />
       <Route path="/blog" component={BlogPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/meetup"><Redirect to="/" /></Route>

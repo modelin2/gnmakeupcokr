@@ -256,7 +256,7 @@ export default function MeetupApply({ returnPath }: { returnPath: string }) {
             <div className="flex items-start gap-2">
               <Checkbox id="mp-agree" checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
               <Label htmlFor="mp-agree" className="text-xs font-normal leading-relaxed text-muted-foreground break-keep">
-                신청·결제를 위한 개인정보(이름·연락처·이메일) 수집·이용에 동의합니다.
+                신청·결제를 위한 개인정보(이름·연락처·이메일) 수집·이용에 동의합니다. <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">자세히 보기</a>
               </Label>
             </div>
             {error && <p className="text-sm text-destructive break-keep" role="alert">{error}</p>}
