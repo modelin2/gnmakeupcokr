@@ -15,6 +15,31 @@
       (function () { var l = document.createElement("link"); l.rel = "canonical"; l.href = "https://www.gnmakeup.co.kr" + location.pathname; document.head.appendChild(l); })();
     </script>
 
+    <!-- GA4: 예약표 화면은 집계하지 않고, 결제창에서 돌아온 주소의 결제 키는 지우고 보낸다 -->
+    <script>
+      if (!/^\/schedule/.test(location.pathname)) (function () {
+        window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+        var k = /[?&]paymentKey=/.test(location.search), u = location.origin + location.pathname;
+        if (k) gtag("set", { page_location: u, page_referrer: "" });
+        gtag("js", new Date()); gtag("config", "G-GFM4BKB0KC", k ? { page_location: u } : {});
+        var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-GFM4BKB0KC"; document.head.appendChild(s);
+        // 신청·알림 = generate_lead, 결제 승인 = purchase
+        var f = window.fetch;
+        window.fetch = function (url, o) {
+          var p = f.apply(this, arguments);
+          try {
+            var m = /\/api\/gnclub\/(orders|waitlist|toss\/confirm)$/.exec(typeof url === "string" ? url : "");
+            if (m && o && o.method === "POST") p.then(function (r) {
+              if (!r.ok) return;
+              if (m[1] === "toss/confirm") { var b = JSON.parse(o.body || "{}"); gtag("event", "purchase", { transaction_id: String(b.orderId || ""), value: Number(b.amount) || 0, currency: "KRW" }); }
+              else gtag("event", "generate_lead", { form: m[1] });
+            }).catch(function () {});
+          } catch (e) {}
+          return p;
+        };
+      })();
+    </script>
+
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GN Makeup" />
