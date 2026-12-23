@@ -228,6 +228,20 @@ export default function MainPage() {
         </div>
       </section>
 
+      <section id="shop" className="pb-20 md:pb-28 px-4">
+        <div className="container mx-auto max-w-3xl text-center border rounded-2xl bg-card p-8 md:p-12">
+          <h3 className="text-2xl md:text-3xl font-light mb-4 break-keep">
+            배우지 않고 <span className="font-medium">메이크업을 받으려면</span>
+          </h3>
+          <p className="text-muted-foreground leading-relaxed break-keep mb-6">
+            강남역 12번 출구 도보 3분 GN Makeup 샵에서 승무원·공무원·대기업 면접 메이크업, 하객 메이크업, 혼주 메이크업을 받을 수 있습니다. 예약은 네이버에서 24시간 됩니다.
+          </p>
+          <a href="https://www.gnmakeup.com/" target="_blank" rel="noopener" className="font-medium underline underline-offset-4">
+            강남역 메이크업샵 GN Makeup 보기
+          </a>
+        </div>
+      </section>
+
       <section id="curriculum" className="py-20 md:py-28 px-4 bg-muted/30">
         <div className="container mx-auto max-w-5xl">
           <div className="text-center mb-16">
