@@ -4,6 +4,7 @@
   "crons": [],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/api/auth", "destination": "/api/auth" },
     { "source": "/api/appointments/import", "destination": "/api/appointments/import" },
     { "source": "/api/appointments/:id", "destination": "/api/appointments/[id]" },
     { "source": "/api/appointments", "destination": "/api/appointments/index" },

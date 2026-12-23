@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CalendarGrid } from "@/components/CalendarGrid";
 import { AppointmentList } from "@/components/AppointmentList";
@@ -54,8 +54,20 @@ export default function CalendarPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
-  const [passwordAction, setPasswordAction] = useState<"add" | "edit" | "search" | null>(null);
+  const [passwordAction, setPasswordAction] = useState<"add" | "edit" | "delete" | "import" | "search" | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  // 이 기기가 로그인돼 있는지 서버에 물어본다(볼 때마다 유지 기간이 1년으로 늘어난다).
+  useEffect(() => {
+    fetch("/api/auth", { credentials: "include" }).then((r) => r.json()).then((d) => setIsAuthenticated(d?.ok === true)).catch(() => {});
+  }, []);
+
+  const failed = (error: unknown, description: string) => {
+    const expired = error instanceof Error && error.message.startsWith("401");
+    if (expired) setIsAuthenticated(false);
+    toast({ title: "오류", description: expired ? "로그인이 필요합니다. 다시 눌러 비밀번호를 입력해 주세요." : description, variant: "destructive" });
+  };
+
   const [blogKeyword, setBlogKeyword] = useState("");
   const [blogCategory, setBlogCategory] = useState("메이크업팁");
   const [blogLoading, setBlogLoading] = useState(false);
@@ -158,11 +170,7 @@ export default function CalendarPage() {
         description: `${data.name}님의 예약이 등록되었습니다.`,
       });
     } catch (error) {
-      toast({
-        title: "오류",
-        description: "예약 등록에 실패했습니다.",
-        variant: "destructive",
-      });
+      failed(error, "예약 등록에 실패했습니다.");
     }
   };
 
@@ -186,11 +194,7 @@ export default function CalendarPage() {
         description: `${data.name}님의 예약이 수정되었습니다.`,
       });
     } catch (error) {
-      toast({
-        title: "오류",
-        description: "예약 수정에 실패했습니다.",
-        variant: "destructive",
-      });
+      failed(error, "예약 수정에 실패했습니다.");
     }
   };
 
@@ -205,11 +209,7 @@ export default function CalendarPage() {
         description: "예약이 삭제되었습니다.",
       });
     } catch (error) {
-      toast({
-        title: "오류",
-        description: "예약 삭제에 실패했습니다.",
-        variant: "destructive",
-      });
+      failed(error, "예약 삭제에 실패했습니다.");
     }
   };
 
@@ -261,6 +261,24 @@ export default function CalendarPage() {
     }
   };
 
+  const handleDeleteClick = () => {
+    if (isAuthenticated) {
+      setShowDeleteDialog(true);
+    } else {
+      setPasswordAction("delete");
+      setShowPasswordDialog(true);
+    }
+  };
+
+  const handleImportClick = () => {
+    if (isAuthenticated) {
+      setShowImportDialog(true);
+    } else {
+      setPasswordAction("import");
+      setShowPasswordDialog(true);
+    }
+  };
+
   const handleSearchChange = (query: string) => {
     if (!query) {
       setSearchQuery("");
@@ -277,10 +295,15 @@ export default function CalendarPage() {
 
   const handlePasswordSuccess = () => {
     setIsAuthenticated(true);
+    queryClient.invalidateQueries({ queryKey: ['/api/appointments'] });
     if (passwordAction === "add") {
       setShowAddDialog(true);
     } else if (passwordAction === "edit") {
       setShowEditDialog(true);
+    } else if (passwordAction === "delete") {
+      setShowDeleteDialog(true);
+    } else if (passwordAction === "import") {
+      setShowImportDialog(true);
     } else if (passwordAction === "search") {
       setSearchQuery(pendingSearchQuery);
     }
@@ -308,7 +331,7 @@ export default function CalendarPage() {
           <h1 className="text-xl font-semibold">스케줄</h1>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="outline" onClick={() => setShowImportDialog(true)} data-testid="button-import">
+          <Button variant="outline" onClick={handleImportClick} data-testid="button-import">
             <Upload className="h-4 w-4 mr-2" />
             가져오기
           </Button>
@@ -373,7 +396,7 @@ export default function CalendarPage() {
           handleEditClick();
         }}
         onDelete={() => {
-          setShowDeleteDialog(true);
+          handleDeleteClick();
         }}
       />
 

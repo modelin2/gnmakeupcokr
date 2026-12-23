@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
+import { hasSession, publicView } from "../_auth.js";
 
 function getDb() {
   const url = process.env.SUPABASE_URL!;
@@ -9,6 +10,9 @@ function getDb() {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getDb();
+  res.setHeader("Cache-Control", "no-store");
+  const authed = hasSession(req, res);
+  if (req.method !== "GET" && !authed) return res.status(401).json({ error: "로그인이 필요합니다." });
 
   if (req.method === "GET") {
     const { startDate, endDate, category, search } = req.query;
@@ -17,6 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (startDate) query = query.gte("date", startDate as string);
     if (endDate) query = query.lte("date", endDate as string);
     if (category) query = query.eq("category", parseInt(category as string));
+    if (search && !authed) return res.status(401).json({ error: "로그인이 필요합니다." });
     if (search) {
       query = query.or(
         `name.ilike.%${search}%,phone.ilike.%${search}%,notes.ilike.%${search}%`
@@ -25,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { data, error } = await query;
     if (error) return res.status(500).json({ error: "Failed to fetch appointments" });
-    return res.json(data);
+    return res.json(authed ? data : (data ?? []).map(publicView));
   }
 
   if (req.method === "POST") {
@@ -47,12 +52,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (error) return res.status(500).json({ error: "Failed to create appointment" });
     return res.status(201).json(toApiFormat(data));
-  }
-
-  if (req.method === "DELETE") {
-    const { error, count } = await db.from("gn_appointments").delete().neq("id", 0);
-    if (error) return res.status(500).json({ error: "Failed to delete appointments" });
-    return res.json({ success: true, deletedCount: count ?? 0 });
   }
 
   return res.status(405).json({ error: "Method not allowed" });

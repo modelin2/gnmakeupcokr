@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
+import { hasSession, publicView } from "../_auth.js";
 
 function getDb() {
   const url = process.env.SUPABASE_URL!;
@@ -26,10 +27,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const id = parseInt(req.query.id as string);
   if (isNaN(id)) return res.status(400).json({ error: "Invalid ID" });
 
+  res.setHeader("Cache-Control", "no-store");
+  const authed = hasSession(req, res);
+  if (req.method !== "GET" && !authed) return res.status(401).json({ error: "로그인이 필요합니다." });
+
   if (req.method === "GET") {
     const { data, error } = await db.from("gn_appointments").select("*").eq("id", id).single();
     if (error || !data) return res.status(404).json({ error: "Appointment not found" });
-    return res.json(toApiFormat(data));
+    return res.json(authed ? toApiFormat(data) : publicView(toApiFormat(data)));
   }
 
   if (req.method === "PUT") {

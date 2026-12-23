@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 
-const SITE_URL = process.env.SITE_URL || "https://gnmakeup.com";
+const SITE_URL = "https://www.gnmakeup.co.kr";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);

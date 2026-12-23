@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,30 +19,6 @@ interface PasswordDialogProps {
   description?: string;
 }
 
-const CORRECT_PASSWORD = "0060";
-const AUTH_KEY = "gn_makeup_auth";
-const SESSION_DURATION = 24 * 60 * 60 * 1000;
-
-export function isSessionValid(): boolean {
-  try {
-    const stored = localStorage.getItem(AUTH_KEY);
-    if (!stored) return false;
-    const { timestamp } = JSON.parse(stored);
-    const now = Date.now();
-    return now - timestamp < SESSION_DURATION;
-  } catch {
-    return false;
-  }
-}
-
-export function setAuthSession(): void {
-  localStorage.setItem(AUTH_KEY, JSON.stringify({ timestamp: Date.now() }));
-}
-
-export function clearAuthSession(): void {
-  localStorage.removeItem(AUTH_KEY);
-}
-
 export function PasswordDialog({
   open,
   onOpenChange,
@@ -51,31 +27,40 @@ export function PasswordDialog({
   description = "권한이 필요합니다. 비밀번호를 입력해주세요.",
 }: PasswordDialogProps) {
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (open && isSessionValid()) {
-      onOpenChange(false);
-      onSuccess();
-    }
-  }, [open, onOpenChange, onSuccess]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  // 비밀번호는 서버에서 확인한다. 맞으면 이 기기에서 1년 유지된다.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === CORRECT_PASSWORD) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error || "잠시 뒤 다시 시도해 주세요.");
+        return;
+      }
       setPassword("");
-      setError(false);
-      setAuthSession();
       onOpenChange(false);
       onSuccess();
-    } else {
-      setError(true);
+    } catch {
+      setError("인터넷 연결을 확인해 주세요.");
+    } finally {
+      setBusy(false);
     }
   };
 
   const handleClose = () => {
     setPassword("");
-    setError(false);
+    setError("");
     onOpenChange(false);
   };
 
@@ -98,7 +83,7 @@ export function PasswordDialog({
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
-                setError(false);
+                setError("");
               }}
               placeholder="비밀번호 입력"
               data-testid="input-password"
@@ -106,7 +91,7 @@ export function PasswordDialog({
             />
             {error && (
               <p className="text-sm text-destructive">
-                비밀번호가 올바르지 않습니다.
+                {error}
               </p>
             )}
           </div>
@@ -114,7 +99,7 @@ export function PasswordDialog({
             <Button type="button" variant="outline" onClick={handleClose}>
               취소
             </Button>
-            <Button type="submit" data-testid="button-password-submit">
+            <Button type="submit" disabled={busy} data-testid="button-password-submit">
               확인
             </Button>
           </div>

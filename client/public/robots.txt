@@ -6,4 +6,4 @@ Allow: /blog/
 Disallow: /schedule
 Disallow: /schedule/
 
-Sitemap: https://gnmakeup.com/sitemap.xml
+Sitemap: https://www.gnmakeup.co.kr/sitemap.xml
